@@ -1,0 +1,181 @@
+<!-- ... existing code ... -->
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'pulse-voice-app';
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let backendInitPromise = null;
+<!-- ... existing code ... -->
+    // Инициализация Firebase (если доступно окружение)
+    async function initBackend() {
+      try {
+        const rawConfig = typeof __firebase_config !== 'undefined'
+          ? JSON.parse(__firebase_config)
+          : GITHUB_FIREBASE_CONFIG;
+
+        if (!rawConfig) {
+          document.getElementById('login-status').textContent = 'Локальный режим (вставьте GITHUB_FIREBASE_CONFIG в код)';
+          return;
+        }
+        const app = initializeApp(rawConfig);
+        db = getFirestore(app);
+        auth = getAuth(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+        currentUser = auth.currentUser;
+        document.getElementById('login-status').textContent = 'Готово к подключению с друзьями';
+        document.getElementById('login-status').className = 'text-[11px] text-center text-emerald-400';
+      } catch (err) {
+        console.error('Firebase init error:', err);
+        const msg = err?.code === 'auth/operation-not-allowed'
+          ? 'Включите Anonymous в Firebase → Authentication!'
+          : (err?.message || 'Ошибка подключения к облаку');
+        document.getElementById('login-status').textContent = msg;
+        document.getElementById('login-status').className = 'text-[11px] text-center text-rose-400';
+      }
+    }
+<!-- ... existing code ... -->
+    // Вход в приложение
+    window.enterApp = async () => {
+      const nickInput = document.getElementById('login-nickname');
+      const roomInput = document.getElementById('login-room-code');
+      const nick = nickInput.value.trim();
+      const room = (roomInput.value.trim() || 'PULSE-1000').toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+
+      if (!nick) {
+        showToast('Введите ваш никнейм', 'error');
+        nickInput.focus();
+        return;
+      }
+
+      if (backendInitPromise) {
+        const btn = document.getElementById('btn-enter-pulse');
+        btn.disabled = true;
+        btn.textContent = 'Подключение...';
+        await backendInitPromise;
+        btn.disabled = false;
+        btn.textContent = 'Войти в комнату';
+      }
+
+      state.nickname = nick;
+      state.roomCode = room;
+<!-- ... existing code ... -->
+      const myUid = currentUser.uid;
+      const roomBase = collection(db, 'pulse_members');
+      const memberRef = doc(db, 'pulse_members', `${roomCode}_${myUid}`);
+
+      const updatePresence = async (extra = {}) => {
+        if (!currentUser) return;
+        try {
+          await setDoc(memberRef, {
+            uid: myUid,
+            roomCode,
+            name: state.nickname,
+            muted: state.micMuted,
+            deafened: state.deafened,
+            streaming: Boolean(state.localScreenStream),
+            voiceChannel: state.inVoiceChannelId,
+            speaking: state.selfSpeaking,
+            updatedAt: Date.now(),
+            ...extra
+          }, { merge: true });
+        } catch (e) {
+          console.error('Presence write error:', e);
+          showToast(
+            e?.code === 'permission-denied'
+              ? 'Нет доступа к Firestore! Включите Test mode в правилах базы.'
+              : 'Ошибка записи в Firestore',
+            'error'
+          );
+        }
+      };
+      window._updatePresence = updatePresence;
+
+      await updatePresence();
+      window.addEventListener('beforeunload', () => {
+        deleteDoc(memberRef).catch(() => {});
+      });
+
+      // 1. Подписка на реальных участников комнаты
+      const unsubMembers = onSnapshot(
+        roomBase,
+        (snap) => {
+          const next = {};
+          snap.forEach(d => {
+            const data = d.data();
+            if (data.roomCode === roomCode) {
+              next[data.uid || d.id] = data;
+            }
+          });
+          state.members = next;
+          renderMembers();
+          renderChannels();
+          if (state.channelType === 'voice') renderVoiceParticipants();
+          syncWebRTCPeers();
+        },
+        (err) => {
+          console.error('Members snapshot error:', err);
+          if (err?.code === 'permission-denied') {
+            showToast('Firestore блокирует чтение! Включите Test mode.', 'error');
+          }
+        }
+      );
+
+      // 2. Подписка на сообщения чата
+      const unsubMsgs = onSnapshot(
+        collection(db, 'pulse_messages'),
+        (snap) => {
+          const arr = [];
+          snap.forEach(d => {
+            const data = d.data();
+            if (data.roomCode === roomCode) {
+              arr.push({ id: d.id, ...data });
+            }
+          });
+          arr.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+          state.messages = arr;
+          renderMessages();
+        },
+        (err) => console.error('Messages snapshot error:', err)
+      );
+
+      // 3. Подписка на входящие WebRTC-сигналы (SDP/ICE)
+      const unsubSignals = onSnapshot(
+        collection(db, 'pulse_signals'),
+        (snap) => {
+          snap.docChanges().forEach(async (change) => {
+            if (change.type !== 'added') return;
+            const data = change.doc.data();
+            if (data.roomCode !== roomCode || data.to !== myUid || data.from === myUid) return;
+            await handleIncomingSignal(data, change.doc.ref);
+          });
+        },
+        (err) => console.error('Signals snapshot error:', err)
+      );
+<!-- ... existing code ... -->
+    // Отправка WebRTC-сигнала другу через Firestore
+    async function sendSignal(toUid, payload) {
+      if (!db || !currentUser) return;
+      const sigCol = collection(db, 'pulse_signals');
+      await addDoc(sigCol, {
+        roomCode: state.roomCode,
+        from: currentUser.uid,
+        to: toUid,
+        ...payload,
+        createdAt: Date.now()
+      });
+    }
+<!-- ... existing code ... -->
+      if (db && currentUser) {
+        try {
+          await addDoc(collection(db, 'pulse_messages'), msg);
+        } catch (e) { console.error(e); }
+      } else {
+<!-- ... existing code ... -->
+    backendInitPromise = initBackend();
+  </script>
+</body>
+</html>

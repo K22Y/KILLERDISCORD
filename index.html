@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PULSE — P2P Голос и Стримы (РФ)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- PeerJS для P2P-соединений (хост-сервер в браузере без Firebase) -->
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <!-- Иконки Lucide -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #0b0e14;
+      color: #f3f4f6;
+      overflow: hidden;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #1f2937; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #374151; }
+  </style>
+</head>
+<body class="h-screen w-screen flex flex-col select-none bg-[#0b0e14]">
+
+  <!-- Экран входа -->
+  <div id="login-overlay" class="fixed inset-0 z-50 flex items-center justify-center bg-[#0b0e14]/95 backdrop-blur-md p-4">
+    <div class="w-full max-w-md rounded-2xl bg-[#111827] border border-gray-800 p-6 shadow-2xl">
+      <div class="flex items-center gap-3 mb-6">
+        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center shadow-lg shadow-indigo-500/30">
+          <i data-lucide="radio" class="w-6 h-6 text-white"></i>
+        </div>
+        <div>
+          <h1 class="text-xl font-extrabold tracking-tight text-white">PULSE</h1>
+          <p class="text-xs text-gray-400">P2P голос и чат • без VPN и Firebase</p>
+        </div>
+      </div>
+
+      <div class="space-y-4">
+        <div>
+          <label class="block text-xs font-medium text-gray-400 mb-1.5">Ваш никнейм</label>
+          <input id="login-nickname" type="text" placeholder="Например: Кирилл" maxlength="20"
+            class="w-full rounded-xl bg-[#0b0e14] border border-gray-700 px-4 py-3 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500 transition" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-400 mb-1.5">Код комнаты (введите одинаковый с другом)</label>
+          <input id="login-room-code" type="text" value="ROOM1" placeholder="ROOM1" maxlength="20"
+            class="w-full rounded-xl bg-[#0b0e14] border border-gray-700 px-4 py-3 text-sm text-white uppercase tracking-wider font-semibold placeholder-gray-500 focus:outline-none focus:border-indigo-500 transition" />
+        </div>
+
+        <button id="btn-enter-pulse" onclick="window.enterApp()"
+          class="w-full rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-600/25 transition active:scale-[0.98]">
+          Войти в комнату
+        </button>
+
+        <p id="login-status" class="text-[11px] text-center text-emerald-400">
+          P2P режим: кто первый вошёл — того ПК становится сервером комнаты
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Основной интерфейс -->
+  <div class="flex flex-1 min-h-0 overflow-hidden">
+    <!-- Боковая панель каналов -->
+    <aside class="w-60 bg-[#0f141e] border-r border-gray-800/80 flex flex-col shrink-0">
+      <div class="h-14 px-4 flex items-center justify-between border-b border-gray-800/80">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></span>
+          <span id="room-code-display" class="font-bold text-sm truncate text-white">ROOM1</span>
+        </div>
+        <button onclick="copyInvite()" title="Скопировать код комнаты"
+          class="p-1.5 rounded-lg hover:bg-gray-800 text-gray-400 hover:text-white transition">
+          <i data-lucide="copy" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="flex-1 overflow-y-auto p-3 space-y-4">
+        <div>
+          <p class="px-2 mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-gray-500">Текстовые</p>
+          <button onclick="switchChannel('text-general', 'text')" id="ch-text-general"
+            class="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-sm font-medium bg-indigo-500/15 text-indigo-300 transition">
+            <i data-lucide="hash" class="w-4 h-4"></i>
+            <span>общий-чат</span>
+          </button>
+        </div>
+
+        <div>
+          <p class="px-2 mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-gray-500">Голосовые</p>
+          <button onclick="joinVoiceChannel('voice-main')" id="ch-voice-main"
+            class="w-full flex items-center gap-2 px-2.5 py-2 rounded-lg text-sm font-medium text-gray-400 hover:bg-gray-800/60 hover:text-gray-200 transition">
+            <i data-lucide="volume-2" class="w-4 h-4"></i>
+            <span>Голосовая</span>
+          </button>
+          <div id="voice-sidebar-users" class="mt-1 pl-6 space-y-1"></div>
+        </div>
+      </div>
+
+      <!-- Нижняя панель пользователя -->
+      <div class="p-3 bg-[#0b0e14]/80 border-t border-gray-800/80 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="w-8 h-8 rounded-full bg-indigo-600 flex items-center justify-center text-xs font-bold text-white shrink-0">
+            <span id="self-avatar">Я</span>
+          </div>
+          <div class="min-w-0">
+            <p id="self-name" class="text-xs font-semibold text-white truncate">Гость</p>
+            <p id="self-role" class="text-[10px] text-emerald-400 truncate">Подключение...</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1">
+          <button id="btn-mic" onclick="toggleMic()" title="Микрофон"
+            class="p-2 rounded-lg hover:bg-gray-800 text-gray-300 transition">
+            <i data-lucide="mic" class="w-4 h-4"></i>
+          </button>
+          <button id="btn-screen" onclick="toggleScreenShare()" title="Демонстрация экрана"
+            class="p-2 rounded-lg hover:bg-gray-800 text-gray-300 transition">
+            <i data-lucide="monitor-up" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Центральная область (чат) -->
+    <main class="flex-1 flex flex-col min-w-0 bg-[#111827]">
+      <header class="h-14 px-5 flex items-center justify-between border-b border-gray-800/80 shrink-0">
+        <div class="flex items-center gap-2">
+          <i data-lucide="hash" class="w-4 h-4 text-gray-400"></i>
+          <h2 id="channel-title" class="font-semibold text-sm text-white">общий-чат</h2>
+        </div>
+        <div id="connection-badge" class="text-[11px] px-2.5 py-1 rounded-full bg-gray-800 text-gray-400">
+          Ожидание входа
+        </div>
+      </header>
+
+      <!-- Зона трансляций (появляется когда кто-то стримит) -->
+      <div id="streams-container" class="hidden p-3 bg-[#0b0e14] border-b border-gray-800 grid grid-cols-1 md:grid-cols-2 gap-3 max-h-72 overflow-y-auto"></div>
+
+      <!-- Сообщения -->
+      <div id="messages-list" class="flex-1 overflow-y-auto p-5 space-y-4">
+        <div class="text-center py-10 text-gray-500 text-sm">
+          Сообщений пока нет. Напишите что-нибудь другу!
+        </div>
+      </div>
+
+      <!-- Поле ввода -->
+      <form onsubmit="handleSendMessage(event)" class="p-4 border-t border-gray-800/80 bg-[#0f141e]">
+        <div class="flex items-center gap-2 bg-[#1a2232] rounded-xl px-4 py-2 border border-gray-700/60 focus-within:border-indigo-500 transition">
+          <input id="chat-input" type="text" placeholder="Написать сообщение..." autocomplete="off"
+            class="flex-1 bg-transparent text-sm text-white placeholder-gray-500 focus:outline-none" />
+          <button type="submit" class="p-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white transition">
+            <i data-lucide="send" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </form>
+    </main>
+
+    <!-- Правая панель участников -->
+    <aside class="w-56 bg-[#0f141e] border-l border-gray-800/80 hidden sm:flex flex-col shrink-0">
+      <div class="h-14 px-4 flex items-center border-b border-gray-800/80">
+        <span id="members-count" class="text-xs font-semibold uppercase tracking-wider text-gray-400">В сети — 0</span>
+      </div>
+      <div id="members-list" class="flex-1 overflow-y-auto p-3 space-y-2"></div>
+    </aside>
+  </div>
+
+  <!-- Контейнер уведомлений -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2"></div>
+
+  <script>
+    // ====== РЕЖИМ P2P ХОСТ-СЕРВЕР (БЕЗ FIREBASE) ======
+    let peer = null;
+    let isHost = false;
+    let hostConn = null;
+    let hostClients = {};
+    let myPeerId = null;
+
+    const getHostPeerId = (roomCode) =>
+      `pulse-ru-host-${roomCode.toLowerCase().replace(/[^a-z0-9]/g, '')}`;
+
+    const state = {
+      nickname: '',
+      roomCode: '',
+      inVoice: false,
+      micMuted: false,
+      localAudioStream: null,
+      localScreenStream: null,
+      members: {},
+      messages: [],
+      remoteStreams: {}
+    };
+
+    function showToast(text, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white',
+        info: 'bg-gray-800 text-gray-100 border border-gray-700'
+      };
+      el.className = `px-4 py-2.5 rounded-xl text-xs font-medium shadow-lg transition-all ${colors[type] || colors.info}`;
+      el.textContent = text;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 3500);
+    }
+
+    function getMyMemberData() {
+      return {
+        uid: myPeerId,
+        name: state.nickname,
+        muted: state.micMuted,
+        inVoice: state.inVoice,
+        streaming: Boolean(state.localScreenStream),
+        isHost
+      };
+    }
+
+    // Вход: первый вошедший становится ХОСТОМ (сервером), остальные — КЛИЕНТАМИ
+    window.enterApp = () => {
+      const nick = document.getElementById('login-nickname').value.trim();
+      const room = (document.getElementById('login-room-code').value.trim() || 'ROOM1')
+        .toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+
+      if (!nick) {
+        showToast('Введите ваш никнейм', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('btn-enter-pulse');
+      btn.disabled = true;
+      btn.textContent = 'Подключение...';
+
+      state.nickname = nick;
+      state.roomCode = room;
+
+      const finish = () => {
+        btn.disabled = false;
+        btn.textContent = 'Войти в комнату';
+        document.getElementById('login-overlay').classList.add('hidden');
+        document.getElementById('room-code-display').textContent = room;
+        document.getElementById('self-name').textContent = nick;
+        document.getElementById('self-avatar').textContent = nick[0].toUpperCase();
+        document.getElementById('self-role').textContent = isHost ? 'Хост (Сервер)' : 'Клиент P2P';
+        const badge = document.getElementById('connection-badge');
+        badge.textContent = isHost ? '🟢 Вы сервер комнаты' : '🟢 Подключено к хосту';
+        badge.className = 'text-[11px] px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 font-medium';
+        renderMembers();
+        renderMessages();
+      };
+
+      const targetHostId = getHostPeerId(room);
+      const tryHost = new Peer(targetHostId, {
+        debug: 1,
+        config: {
+          iceServers: [
+            { urls: 'stun:stun.l.google.com:19302' },
+            { urls: 'stun:stun1.l.google.com:19302' }
+          ]
+        }
+      });
+
+      tryHost.on('open', (id) => {
+        peer = tryHost;
+        isHost = true;
+        myPeerId = id;
+        state.members[myPeerId] = getMyMemberData();
+        setupHost();
+        showToast('Комната создана! Ваш ПК — сервер.', 'success');
+        finish();
+      });
+
+      tryHost.on('error', (err) => {
+        if (err.type === 'unavailable-id') {
+          try { tryHost.destroy(); } catch (e) {}
+          connectAsClient(targetHostId, finish);
+        } else {
+          btn.disabled = false;
+          btn.textContent = 'Войти в комнату';
+          showToast(`Ошибка PeerJS: ${err.type || err.message}`, 'error');
+        }
+      });
+    };
+
+    function setupHost() {
+      peer.on('connection', (conn) => {
+        const cid = conn.peer;
+        hostClients[cid] = conn;
+
+        conn.on('data', (msg) => {
+          if (msg.type === 'join') {
+            state.members[cid] = { ...msg.member, uid: cid, isHost: false };
+            conn.send({ type: 'init', members: state.members, messages: state.messages });
+            broadcast({ type: 'members', members: state.members });
+            renderMembers();
+            showToast(`${msg.member.name} вошёл в комнату`, 'info');
+          } else if (msg.type === 'update') {
+            if (state.members[cid]) {
+              state.members[cid] = { ...state.members[cid], ...msg.data, uid: cid };
+              broadcast({ type: 'members', members: state.members });
+              renderMembers();
+            }
+          } else if (msg.type === 'chat') {
+            state.messages.push(msg.message);
+            broadcast({ type: 'chat', message: msg.message });
+            renderMessages();
+          }
+        });
+
+        conn.on('close', () => {
+          const leftName = state.members[cid]?.name || 'Участник';
+          delete hostClients[cid];
+          delete state.members[cid];
+          broadcast({ type: 'members', members: state.members });
+          renderMembers();
+          showToast(`${leftName} вышел`, 'info');
+        });
+      });
+
+      peer.on('call', handleIncomingCall);
+    }
+
+    function broadcast(payload) {
+      Object.values(hostClients).forEach(c => {
+        if (c.open) c.send(payload);
+      });
+    }
+
+    function connectAsClient(targetHostId, onDone) {
+      const client = new Peer({
+        debug: 1,
+        config: {
+          iceServers: [
+            { urls: 'stun:stun.l.google.com:19302' },
+            { urls: 'stun:stun1.l.google.com:19302' }
+          ]
+        }
+      });
+
+      client.on('open', (id) => {
+        peer = client;
+        isHost = false;
+        myPeerId = id;
+        hostConn = peer.connect(targetHostId, { reliable: true });
+
+        hostConn.on('open', () => {
+          hostConn.send({ type: 'join', member: getMyMemberData() });
+          showToast('Подключено к комнате друга!', 'success');
+          onDone();
+        });
+
+        hostConn.on('data', (msg) => {
+          if (msg.type === 'init') {
+            state.members = msg.members || {};
+            state.messages = msg.messages || [];
+            renderMembers();
+            renderMessages();
+          } else if (msg.type === 'members') {
+            state.members = msg.members || {};
+            renderMembers();
+          } else if (msg.type === 'chat') {
+            state.messages.push(msg.message);
+            renderMessages();
+          }
+        });
+
+        hostConn.on('close', () => {
+          showToast('Хост (сервер комнаты) отключился', 'error');
+        });
+      });
+
+      client.on('call', handleIncomingCall);
+      client.on('error', () => showToast('Не удалось подключиться к хосту', 'error'));
+    }
+
+    function syncMyState() {
+      const data = getMyMemberData();
+      state.members[myPeerId] = data;
+      if (isHost) {
+        broadcast({ type: 'members', members: state.members });
+      } else if (hostConn && hostConn.open) {
+        hostConn.send({ type: 'update', data });
+      }
+      renderMembers();
+    }
+
+    function handleSendMessage(e) {
+      e.preventDefault();
+      const input = document.getElementById('chat-input');
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+
+      const message = {
+        id: Date.now() + Math.random().toString(36).slice(2, 6),
+        sender: state.nickname,
+        text,
+        time: new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })
+      };
+
+      if (isHost) {
+        state.messages.push(message);
+        broadcast({ type: 'chat', message });
+        renderMessages();
+      } else if (hostConn && hostConn.open) {
+        hostConn.send({ type: 'chat', message });
+      }
+    }
+
+    function renderMembers() {
+      const list = Object.values(state.members);
+      document.getElementById('members-count').textContent = `В сети — ${list.length}`;
+
+      const membersEl = document.getElementById('members-list');
+      membersEl.innerHTML = list.map(m => `
+        <div class="flex items-center gap-2.5 p-2 rounded-lg hover:bg-gray-800/50 transition">
+          <div class="relative w-8 h-8 rounded-full bg-indigo-600/80 flex items-center justify-center text-xs font-bold text-white shrink-0">
+            ${escapeHtml((m.name || '?')[0].toUpperCase())}
+            <span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-400 border-2 border-[#0f141e]"></span>
+          </div>
+          <div class="min-w-0 flex-1">
+            <p class="text-xs font-semibold text-white truncate">${escapeHtml(m.name)}</p>
+            <p class="text-[10px] text-gray-400 truncate">${m.isHost ? 'Хост комнаты' : (m.inVoice ? 'В голосовом' : 'В сети')}</p>
+          </div>
+        </div>
+      `).join('');
+
+      const voiceEl = document.getElementById('voice-sidebar-users');
+      const voiceUsers = list.filter(m => m.inVoice);
+      voiceEl.innerHTML = voiceUsers.map(m => `
+        <div class="flex items-center gap-2 py-1 text-xs text-gray-300">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span class="truncate">${escapeHtml(m.name)}</span>
+          ${m.muted ? '<span class="text-[10px] text-rose-400">(мут)</span>' : ''}
+        </div>
+      `).join('');
+    }
+
+    function renderMessages() {
+      const el = document.getElementById('messages-list');
+      if (state.messages.length === 0) {
+        el.innerHTML = `<div class="text-center py-10 text-gray-500 text-sm">Сообщений пока нет. Напишите что-нибудь другу!</div>`;
+        return;
+      }
+      el.innerHTML = state.messages.map(m => `
+        <div class="flex items-start gap-3">
+          <div class="w-9 h-9 rounded-full bg-indigo-600/30 border border-indigo-500/30 flex items-center justify-center text-xs font-bold text-indigo-300 shrink-0">
+            ${escapeHtml((m.sender || '?')[0].toUpperCase())}
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-baseline gap-2">
+              <span class="text-sm font-semibold text-white">${escapeHtml(m.sender)}</span>
+              <span class="text-[10px] text-gray-500">${m.time || ''}</span>
+            </div>
+            <p class="text-sm text-gray-300 break-words mt-0.5">${escapeHtml(m.text)}</p>
+          </div>
+        </div>
+      `).join('');
+      el.scrollTop = el.scrollHeight;
+    }
+
+    async function joinVoiceChannel() {
+      try {
+        if (!state.localAudioStream) {
+          state.localAudioStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        }
+        state.inVoice = true;
+        syncMyState();
+        showToast('Вы вошли в голосовой канал', 'success');
+
+        // Звоним всем остальным участникам комнаты
+        Object.keys(state.members).forEach(pid => {
+          if (pid !== myPeerId) {
+            const call = peer.call(pid, state.localAudioStream);
+            call.on('stream', remoteStream => attachMedia(pid, remoteStream));
+          }
+        });
+      } catch (e) {
+        showToast('Нет доступа к микрофону', 'error');
+      }
+    }
+
+    function toggleMic() {
+      if (!state.localAudioStream) return;
+      state.micMuted = !state.micMuted;
+      state.localAudioStream.getAudioTracks().forEach(t => t.enabled = !state.micMuted);
+      syncMyState();
+      showToast(state.micMuted ? 'Микрофон выключен' : 'Микрофон включен', 'info');
+    }
+
+    async function toggleScreenShare() {
+      try {
+        if (state.localScreenStream) {
+          state.localScreenStream.getTracks().forEach(t => t.stop());
+          state.localScreenStream = null;
+          syncMyState();
+          renderStreams();
+          return;
+        }
+        const stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
+        state.localScreenStream = stream;
+        state.remoteStreams['local'] = stream;
+        renderStreams();
+        syncMyState();
+
+        stream.getVideoTracks()[0].onended = () => {
+          state.localScreenStream = null;
+          delete state.remoteStreams['local'];
+          renderStreams();
+          syncMyState();
+        };
+
+        Object.keys(state.members).forEach(pid => {
+          if (pid !== myPeerId) {
+            peer.call(pid, stream);
+          }
+        });
+      } catch (e) {
+        showToast('Демонстрация экрана отменена', 'info');
+      }
+    }
+
+    function handleIncomingCall(call) {
+      call.answer(state.localAudioStream || undefined);
+      call.on('stream', remoteStream => attachMedia(call.peer, remoteStream));
+    }
+
+    function attachMedia(pid, stream) {
+      const hasVideo = stream.getVideoTracks().length > 0;
+      if (hasVideo) {
+        state.remoteStreams[pid] = stream;
+        renderStreams();
+      } else {
+        let audio = document.getElementById(`audio-${pid}`);
+        if (!audio) {
+          audio = document.createElement('audio');
+          audio.id = `audio-${pid}`;
+          audio.autoplay = true;
+          document.body.appendChild(audio);
+        }
+        audio.srcObject = stream;
+      }
+    }
+
+    function renderStreams() {
+      const container = document.getElementById('streams-container');
+      const entries = Object.entries(state.remoteStreams);
+      if (entries.length === 0) {
+        container.classList.add('hidden');
+        container.innerHTML = '';
+        return;
+      }
+      container.classList.remove('hidden');
+      container.innerHTML = '';
+      entries.forEach(([id, stream]) => {
+        const video = document.createElement('video');
+        video.srcObject = stream;
+        video.autoplay = true;
+        video.playsInline = true;
+        video.muted = id === 'local';
+        video.className = 'w-full rounded-xl bg-black border border-gray-700 max-h-60 object-contain';
+        container.appendChild(video);
+      });
+    }
+
+    function copyInvite() {
+      const text = state.roomCode || 'ROOM1';
+      const el = document.createElement('textarea');
+      el.value = text;
+      document.body.appendChild(el);
+      el.select();
+      document.execCommand('copy');
+      el.remove();
+      showToast(`Код комнаты «${text}» скопирован!`, 'success');
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[s]));
+    }
+
+    function switchChannel() {}
+
+    lucide.createIcons();
+  </script>
+</body>
+</html>

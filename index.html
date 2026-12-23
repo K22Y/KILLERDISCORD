@@ -2,12 +2,12 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>СЕРАЯ ЗОНА — REMASTER</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@400;500;600;700;800&display=swap');
 :root{--bg:#101713;--panel:rgba(17,24,20,.94);--line:rgba(207,190,151,.22);--paper:#e6e0d0;--muted:#a0aa9d;--red:#e56b50;--green:#9bb66b;--gold:#d7b477;--blue:#75b7bd}
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#111713;color:var(--paper);font-family:Manrope,Arial,sans-serif}button{font:inherit;color:inherit;cursor:pointer}#stage{position:relative;width:100vw;height:100vh;background:radial-gradient(ellipse at center,#27372b,#101713 75%)}#game{position:absolute;inset:0}#game canvas{display:block;width:100%;height:100%;outline:none}.vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 45%,rgba(4,8,5,.58) 100%);z-index:2}.grain{position:absolute;inset:0;pointer-events:none;opacity:.055;z-index:2;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.65'/%3E%3C/svg%3E")}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;min-height:100%;overflow:hidden;overscroll-behavior:none;background:#111713;color:var(--paper);font-family:Manrope,Arial,sans-serif;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}body{position:fixed;inset:0}button{font:inherit;color:inherit;cursor:pointer}#stage{position:relative;width:100%;height:100vh;height:100dvh;min-height:100svh;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at center,#27372b,#101713 75%)}#game{position:absolute;inset:0}#game canvas{display:block;width:100%;height:100%;outline:none}.vignette{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 45%,rgba(4,8,5,.58) 100%);z-index:2}.grain{position:absolute;inset:0;pointer-events:none;opacity:.055;z-index:2;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.65'/%3E%3C/svg%3E")}
 #hud{position:absolute;inset:0;z-index:4;pointer-events:none;display:none;padding:18px 22px;text-shadow:0 2px 7px #000}#hud.active{display:block}.topbar{display:flex;justify-content:space-between;align-items:flex-start;gap:20px}.brand{font:600 11px Unbounded;letter-spacing:.17em;color:#eee2cb}.loc{font-size:10px;letter-spacing:.13em;color:#c2c0ad;margin-top:8px;text-transform:uppercase}.biomeLoc{font-size:9px;letter-spacing:.12em;color:#a9c39a;margin-top:5px;text-transform:uppercase;text-shadow:0 1px 5px #000}.vitals{width:min(310px,38vw)}.vitalLine{display:flex;justify-content:space-between;font-size:10px;letter-spacing:.12em;margin-bottom:6px;color:#eae2d5}.bar{height:10px;background:rgba(5,9,7,.8);border:1px solid rgba(218,210,185,.34);overflow:hidden;transform:skewX(-12deg)}.bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#9c443b,#e77b58);transition:width .15s}.bar.xp{height:4px;margin-top:5px;border:0}.bar.xp i{background:linear-gradient(90deg,#708e4c,#c0d58b)}
 #bossHud{position:absolute;top:15%;left:50%;transform:translateX(-50%);width:min(440px,56vw);text-align:center;display:none}#bossHud.active{display:block}#bossName{font:500 11px Unbounded;letter-spacing:.15em;color:#f0d3ad;margin-bottom:8px}.bossbar{height:8px;background:#351d19;border:1px solid #9a604b;transform:skewX(-13deg)}.bossbar i{display:block;width:100%;height:100%;background:linear-gradient(90deg,#a84436,#f08a59)}
 #hudBottom{position:absolute;bottom:18px;left:22px;right:22px;display:flex;justify-content:space-between;align-items:flex-end;gap:14px}.hint{font-size:10px;line-height:1.8;color:#d0d0bf}.hint b{color:#fff0d5}.rightHud{text-align:right}.ability{display:flex;align-items:center;gap:10px;justify-content:flex-end}.keycap{min-width:38px;height:35px;display:grid;place-items:center;padding:0 7px;border:1px solid rgba(230,216,184,.48);background:rgba(9,16,12,.78);font:600 12px Unbounded;color:#f4e4c5}.ability small{display:block;color:#bbc4ad;font-size:9px;letter-spacing:.12em}.ability strong{font-size:10px;letter-spacing:.1em}.meta{font-size:10px;color:#e1c58c;letter-spacing:.12em;margin-top:7px}.soundPanel{position:absolute;top:67px;right:22px;display:flex;align-items:center;gap:9px;padding:6px 9px;border:1px solid rgba(191,207,153,.45);background:rgba(10,18,12,.82);pointer-events:auto;box-shadow:0 4px 14px #0006}.sound{position:static;border:0;background:transparent;padding:0;color:#d4e2b7;font-size:12px}.volumeRange{width:94px;accent-color:#c6cf93;cursor:pointer}.volumeReadout{min-width:29px;text-align:right;color:#d5d9c4;font-size:10px;font-variant-numeric:tabular-nums}
@@ -40,6 +40,53 @@
 }
 @media (max-width:390px){.touchPad{width:124px;height:124px;bottom:14px}.movePad{left:12px}.aimPad{right:12px}#mobileActions{right:18px;bottom:150px;grid-template-columns:repeat(3,43px);gap:5px}.mobileAction{width:43px;height:41px}#minimap{width:90px;height:66px}}
 
+
+#rotateNotice{display:none;position:absolute;inset:0;z-index:10;align-items:center;justify-content:center;padding:24px;background:rgba(7,13,10,.96);backdrop-filter:blur(12px);text-align:center}
+#rotateNotice .rotateCard{width:min(360px,88vw);padding:26px 22px;border:1px solid rgba(215,180,119,.45);background:linear-gradient(145deg,#263128,#111a14);box-shadow:0 18px 60px #000b;display:flex;flex-direction:column;align-items:center;gap:14px}
+#rotateNotice .rotateIcon{font-size:48px;line-height:1;color:#d7b477;transform:rotate(-90deg)}
+#rotateNotice strong{font:700 16px Unbounded,sans-serif;letter-spacing:.08em;color:#f1e5cc}
+#rotateNotice span{font-size:13px;line-height:1.7;color:#bbc5b4}
+#rotateNotice button{margin-top:4px;border:1px solid #d78a63;background:#754634;padding:12px 16px;font:600 9px Unbounded;letter-spacing:.09em;color:#fff0dc}
+#stage.portrait-blocked #rotateNotice{display:flex}
+#stage.portrait-blocked #mobileControls{display:none!important}
+.panel{max-height:calc(100dvh - 20px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+@media (pointer:coarse) and (orientation:landscape){
+ #hud{padding:calc(8px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left))}
+ .topbar{gap:10px}
+ .brand{font-size:9px;letter-spacing:.12em}
+ .loc{font-size:8px;margin-top:4px}
+ .biomeLoc{font-size:7px;margin-top:3px}
+ .vitals{width:clamp(138px,29vw,250px)}
+ .soundPanel{top:calc(7px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));left:auto;transform:none;gap:6px;padding:5px 7px}
+ .volumeRange{width:62px}
+ #minimap{top:calc(61px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right));width:clamp(88px,13vw,116px);height:clamp(62px,18vh,78px)}
+ #bossHud{top:calc(13% + env(safe-area-inset-top));width:min(380px,48vw)}
+ .touchPad{width:clamp(100px,23vh,132px);height:clamp(100px,23vh,132px);bottom:calc(10px + env(safe-area-inset-bottom))}
+ .movePad{left:calc(15px + env(safe-area-inset-left))}
+ .aimPad{right:calc(15px + env(safe-area-inset-right))}
+ .padKnob{width:54px;height:54px}
+ #mobileActions{right:calc(24px + env(safe-area-inset-right));bottom:calc(120px + env(safe-area-inset-bottom));grid-template-columns:repeat(3,44px);gap:6px}
+ .mobileAction{width:44px;height:42px}
+ #hudBottom{left:10px;right:10px;bottom:calc(4px + env(safe-area-inset-bottom))}
+ .eventPrompt{bottom:calc(130px + env(safe-area-inset-bottom));max-width:44vw}
+}
+@media (pointer:coarse) and (orientation:portrait){
+ #hud{padding:calc(9px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) 8px calc(10px + env(safe-area-inset-left))}
+ .topbar{gap:8px}
+ .brand{font-size:9px;letter-spacing:.1em}
+ .loc{font-size:8px}
+ .biomeLoc{font-size:7px}
+ .vitals{width:44vw}
+ .soundPanel{top:calc(65px + env(safe-area-inset-top));left:10px;right:auto;transform:none}
+ #minimap{top:calc(65px + env(safe-area-inset-top));right:10px;width:96px;height:70px}
+ .overlay{padding:10px}
+ .panel{width:96vw;max-height:calc(100dvh - 20px);padding:20px}
+ .title{font-size:clamp(27px,8vw,36px);margin:12px 0}
+ .subtitle{font-size:12px;line-height:1.6}
+ .upgradeGrid{grid-template-columns:1fr}
+ .upgradeCard{min-height:0;padding:12px}
+}
+
 </style>
 </head>
 <body>
@@ -66,6 +113,7 @@
    <button class="mobileAction eventAction" data-mobile-action="event">F<small>СОБЫТИЕ</small></button>
   </div>
  </div>
+ <div id="rotateNotice" role="status" aria-live="polite"><div class="rotateCard"><div class="rotateIcon">↻</div><strong>ПОВЕРНИ ТЕЛЕФОН</strong><span>«СЕРАЯ ЗОНА» рассчитана на горизонтальный экран. Поверни устройство, чтобы продолжить экспедицию.</span><button id="rotateRetry" type="button">ПОВТОРИТЬ ПОВОРОТ</button></div></div>
  <div id="titleScreen" class="overlay active"><div class="panel">
   <div class="eyebrow">ПОЛЕВОЕ ДЕЛО № 17 / ДОСТУП ОГРАНИЧЕН</div>
   <h1 class="title">СЕРАЯ<br><span>ЗОНА</span></h1>
@@ -103,6 +151,7 @@ if (!THREE) {
 (()=>{
 'use strict';
 const $=id=>document.getElementById(id), TAU=Math.PI*2, rand=(a,b)=>a+Math.random()*(b-a), clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), dist2=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+const isTouchDevice=()=>!!(window.matchMedia&&window.matchMedia('(pointer:coarse)').matches)||('ontouchstart'in window)||navigator.maxTouchPoints>0;
 const WORLD={w:54,h:42,minX:-27,maxX:27,minZ:-21,maxZ:21};
 const ISLAND_SHORE=[[-28,-20],[-26,-24],[-20,-25],[-13,-23],[-7,-25],[0,-24],[8,-25],[16,-23],[23,-24],[28,-21],[31,-16],[29,-9],[32,-3],[30,4],[32,11],[29,17],[25,22],[18,24],[10,23],[3,25],[-5,23],[-13,24],[-21,22],[-27,20],[-30,15],[-29,8],[-32,2],[-30,-6],[-32,-13],[-30,-18]];
 const zones=[
@@ -113,7 +162,7 @@ const zones=[
 let renderer,scene,camera,clock,worldGroup,decorGroup,actorGroup,effectGroup,eventGroup,player,playerModel,trees=[],obstacles=[],roadKeepouts=[],decorKeepouts=[],enemies=[],projectiles=[],effects=[],damageTexts=[],waterWaves=[],keys={},mouseDown=false,mouseWorld={x:0,z:0};
 let mobileMove={x:0,y:0,active:false,pointerId:null},mobileAim={x:0,y:0,active:false,pointerId:null},orbitPhase=0,nextEnemyOrbitSlot=0;
 let activeEvent=null,eventTimer=17,eventCount=0,lastStickThrow=-10,lastStickRing=-20,stickRing=null;
-let bossStage=0,qualityMode=2,sunLight=null,envTexture=null;
+let bossStage=0,qualityMode=isTouchDevice()?0:2,sunLight=null,envTexture=null;
 let gameState='menu',soundOn=true,audioCtx=null,masterGain=null,compressor=null,droneNodes=null,volumeLevel=.66,noticeTimer=0,shake=0,walkTime=0,lastAttack=0,lastDash=-10,lastPulse=-10,spawnedBoss=false,sector=0,sectorKills=0,sectorWave=0,runEvidence=0,runCash=0,runKills=0,runTimer=0,runUpgrades=[],pendingUpgrade=false;
 let meta={money:0,evidence:0,runs:0,damage:0,maxHp:0,speed:0,dash:0,pulse:0};
 try{const s=JSON.parse(localStorage.getItem('grey_zone_save')||'null');if(s)meta={...meta,...s}}catch(e){}
@@ -133,7 +182,7 @@ const upgradePool=[
 ];
 function persist(){try{localStorage.setItem('grey_zone_save',JSON.stringify(meta))}catch(e){}}
 function initThree(){
- const host=$('game');renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;renderer.useLegacyLights=false;renderer.physicallyCorrectLights=true;host.appendChild(renderer.domElement);
+ const host=$('game'),mobile=isTouchDevice();renderer=new THREE.WebGLRenderer({antialias:!mobile,alpha:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio||1,mobile?1.2:2));renderer.setSize(host.clientWidth||innerWidth,host.clientHeight||innerHeight);renderer.domElement.style.touchAction='none';renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;renderer.useLegacyLights=false;renderer.physicallyCorrectLights=true;host.appendChild(renderer.domElement);
  scene=new THREE.Scene();scene.background=new THREE.Color(0x31535a);scene.fog=new THREE.FogExp2(0x61766e,.014);buildEnvironment();
  camera=new THREE.OrthographicCamera(-16,16,11,-11,.1,160);camera.position.set(0,34,27);camera.lookAt(0,0,0);
  const hemi=new THREE.HemisphereLight(0xcbdcc8,0x29392f,1.35);scene.add(hemi);
@@ -141,7 +190,7 @@ function initThree(){
  const fill=new THREE.DirectionalLight(0x9ac5d2,1.0);fill.position.set(18,14,-18);scene.add(fill);
  const rim=new THREE.DirectionalLight(0xd0dca8,.55);rim.position.set(-24,11,-16);scene.add(rim);
  worldGroup=new THREE.Group();scene.add(worldGroup);decorGroup=new THREE.Group();scene.add(decorGroup);actorGroup=new THREE.Group();scene.add(actorGroup);effectGroup=new THREE.Group();scene.add(effectGroup);eventGroup=new THREE.Group();scene.add(eventGroup);
- buildWorld();buildPlayer();setQuality(qualityMode);clock=new THREE.Clock();window.addEventListener('resize',resize);renderer.domElement.addEventListener('pointerdown',onPointerDown);renderer.domElement.addEventListener('pointermove',onPointerMove);renderer.domElement.addEventListener('contextmenu',e=>e.preventDefault());setupMobileControls();requestAnimationFrame(loop);
+ buildWorld();buildPlayer();setQuality(qualityMode);clock=new THREE.Clock();window.addEventListener('resize',resize,{passive:true});window.addEventListener('orientationchange',()=>setTimeout(resize,140),{passive:true});if(window.visualViewport)window.visualViewport.addEventListener('resize',resize,{passive:true});if(window.ResizeObserver){window.__greyZoneResizeObserver=new ResizeObserver(resize);window.__greyZoneResizeObserver.observe($('stage'));}resize();renderer.domElement.addEventListener('pointerdown',onPointerDown);renderer.domElement.addEventListener('pointermove',onPointerMove);renderer.domElement.addEventListener('contextmenu',e=>e.preventDefault());setupMobileControls();requestAnimationFrame(loop);
 }
 function buildEnvironment(){
  const c=document.createElement('canvas');c.width=512;c.height=256;const x=c.getContext('2d');const grad=x.createLinearGradient(0,0,0,256);grad.addColorStop(0,'#9fb5b6');grad.addColorStop(.38,'#d4cbb1');grad.addColorStop(.5,'#64796b');grad.addColorStop(1,'#263a31');x.fillStyle=grad;x.fillRect(0,0,512,256);
@@ -149,7 +198,7 @@ function buildEnvironment(){
  for(let i=0;i<1800;i++){x.fillStyle=`rgba(255,255,255,${Math.random()*.08})`;x.fillRect(Math.random()*512,Math.random()*256,1,1)}
  envTexture=new THREE.CanvasTexture(c);envTexture.mapping=THREE.EquirectangularReflectionMapping;envTexture.colorSpace=THREE.SRGBColorSpace;scene.environment=envTexture;scene.environmentIntensity=.62;
 }
-function setQuality(mode){qualityMode=(mode+3)%3;const presets=[{name:'СБАЛАНС.',dpr:1.15,shadow:1024,exposure:1.06},{name:'ВЫСОКО',dpr:1.6,shadow:2048,exposure:1.1},{name:'КИНО / 4K',dpr:2,shadow:4096,exposure:1.12}];const p=presets[qualityMode];if(renderer){renderer.setPixelRatio(Math.min(devicePixelRatio||1,p.dpr));renderer.setSize(innerWidth,innerHeight,false);if(sunLight){if(sunLight.shadow.map){sunLight.shadow.map.dispose();sunLight.shadow.map=null;}sunLight.shadow.mapSize.set(p.shadow,p.shadow);sunLight.shadow.needsUpdate=true;}renderer.toneMappingExposure=p.exposure;}const b=$('qualityBtn');if(b)b.textContent='✦ ГРАФИКА: '+p.name;showNotice('КАЧЕСТВО ГРАФИКИ · '+p.name);}
+function setQuality(mode){qualityMode=(mode+3)%3;const presets=[{name:'СБАЛАНС.',dpr:1.15,shadow:1024,exposure:1.06},{name:'ВЫСОКО',dpr:1.6,shadow:2048,exposure:1.1},{name:'КИНО / 4K',dpr:2,shadow:4096,exposure:1.12}];const p=presets[qualityMode],mobile=isTouchDevice();if(renderer){renderer.setPixelRatio(Math.min(devicePixelRatio||1,p.dpr,mobile?1.25:2));renderer.setSize($('stage').clientWidth||innerWidth,$('stage').clientHeight||innerHeight,false);if(sunLight){if(sunLight.shadow.map){sunLight.shadow.map.dispose();sunLight.shadow.map=null;}const shadowSize=mobile?Math.min(p.shadow,1024):p.shadow;sunLight.shadow.mapSize.set(shadowSize,shadowSize);sunLight.shadow.needsUpdate=true;}renderer.toneMappingExposure=p.exposure;}const b=$('qualityBtn');if(b)b.textContent='✦ ГРАФИКА: '+p.name+(mobile&&qualityMode===2?' · МОБ. ЛИМИТ':'');showNotice('КАЧЕСТВО ГРАФИКИ · '+p.name);}
 function cycleQuality(){setQuality(qualityMode+1)}
 const mat=(color,rough=.9,metal=0,emissive=0,ei=0)=>new THREE.MeshStandardMaterial({color,roughness:rough,metalness:metal,emissive,emissiveIntensity:ei});
 function makeSurfaceTexture(kind){const c=document.createElement('canvas');c.width=512;c.height=512;const x=c.getContext('2d');const palettes={grass:['#536b42','#60784b','#435c3a','#708251'],road:['#817762','#9a8d70','#6f6757','#b0a17f'],shore:['#89836c','#9b9277','#746f5e','#b2a181'],water:['#244f5a','#326b73','#3d7a80','#1d4653'],gravel:['#64675f','#77786d','#858477','#50564f']};const p=palettes[kind]||palettes.grass;x.fillStyle=p[0];x.fillRect(0,0,512,512);
@@ -439,10 +488,10 @@ function keyDown(e){const k=(e.key||'').toLowerCase();if(['ц','ф','ы','в','�
 function keyUp(e){const k=(e.key||'').toLowerCase();keys[k]=false;keys[e.code]=false}
 function getMovementVector(){let dx=0,dz=0;if(mobileMove.active){dx=mobileMove.x;dz=mobileMove.y}else{if(movingKey('w'))dz-=1;if(movingKey('s'))dz+=1;if(movingKey('a'))dx-=1;if(movingKey('d'))dx+=1;}const l=Math.hypot(dx,dz);return l>1?{x:dx/l,z:dz/l}:{x:dx,z:dz}}
 function movingKey(up){return (keys[up]||keys[up==='w'?'ц':up==='s'?'ы':up==='a'?'ф':'в']||keys[up==='w'?'KeyW':up==='s'?'KeyS':up==='a'?'KeyA':'KeyD'])}
-function setMobileAimFromPointer(ev){const rect=$('aimPad').getBoundingClientRect();const cx=rect.left+rect.width/2,cy=rect.top+rect.height/2;let dx=(ev.clientX-cx)/(rect.width*.34),dy=(ev.clientY-cy)/(rect.height*.34);const len=Math.hypot(dx,dy);if(len>1){dx/=len;dy/=len}mobileAim.x=dx;mobileAim.y=dy;$('aimKnob').style.transform=`translate(${dx*42}px,${dy*42}px)`;if(player&&len>.12){const l=Math.hypot(dx,dy)||1;mouseWorld={x:player.x+dx/l*16,z:player.z+dy/l*16};}}
+function setMobileAimFromPointer(ev){const rect=$('aimPad').getBoundingClientRect(),cx=rect.left+rect.width/2,cy=rect.top+rect.height/2,travel=Math.max(16,(Math.min(rect.width,rect.height)-58)/2-3);let dx=(ev.clientX-cx)/travel,dy=(ev.clientY-cy)/travel;const len=Math.hypot(dx,dy);if(len>1){dx/=len;dy/=len}mobileAim.x=dx;mobileAim.y=dy;$('aimKnob').style.transform=`translate(${dx*travel}px,${dy*travel}px)`;if(player&&len>.12){const l=Math.hypot(dx,dy)||1;mouseWorld={x:player.x+dx/l*16,z:player.z+dy/l*16};}}
 function setupMobileControls(){
  const movePad=$('movePad'),aimPad=$('aimPad');if(!movePad||!aimPad)return;
- const moveUpdate=ev=>{const r=movePad.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=(ev.clientX-cx)/(r.width*.34),dy=(ev.clientY-cy)/(r.height*.34);const l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l}mobileMove.x=dx;mobileMove.y=dy;$('moveKnob').style.transform=`translate(${dx*42}px,${dy*42}px)`;};
+ const moveUpdate=ev=>{const r=movePad.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,travel=Math.max(16,(Math.min(r.width,r.height)-58)/2-3);let dx=(ev.clientX-cx)/travel,dy=(ev.clientY-cy)/travel;const l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l}mobileMove.x=dx;mobileMove.y=dy;$('moveKnob').style.transform=`translate(${dx*travel}px,${dy*travel}px)`;};
  movePad.addEventListener('pointerdown',ev=>{if(gameState!=='playing')return;ev.preventDefault();initAudio();mobileMove.active=true;mobileMove.pointerId=ev.pointerId;movePad.setPointerCapture(ev.pointerId);moveUpdate(ev)});
  movePad.addEventListener('pointermove',ev=>{if(mobileMove.active&&mobileMove.pointerId===ev.pointerId){ev.preventDefault();moveUpdate(ev)}});
  const stopMove=ev=>{if(mobileMove.pointerId!==ev.pointerId)return;mobileMove.active=false;mobileMove.pointerId=null;mobileMove.x=0;mobileMove.y=0;$('moveKnob').style.transform='translate(0,0)'};
@@ -636,8 +685,8 @@ function drawMini(){
  c.restore();
 }
 function bossCheck(){if(!spawnedBoss&&enemies.filter(e=>!e.dead&&!e.boss).length===0)spawnBoss()}
-function loop(){requestAnimationFrame(loop);if(!renderer)return;const dt=Math.min(clock.getDelta(),.04);updateSeaRipples(dt);if(gameState==='playing'){runTimer+=dt;updatePlayer(dt);updateEnemyOrbitTargets(dt);for(const e of enemies)enemyUpdate(e,dt);separateEnemies(dt);if(mobileAim.active&&performance.now()/1000-lastAttack>.4)attack();for(let i=projectiles.length-1;i>=0;i--){const p=projectiles[i];projectileUpdate(p,dt);if(p.life<=0){effectGroup.remove(p.mesh);disposeObject3D(p.mesh);projectiles.splice(i,1)}}updateStickRing(dt);updateRandomEvents(dt);updateEffects(dt);bossCheck();updateCamera(dt);updateHUD();drawMini();if(noticeTimer>0){noticeTimer-=dt;if(noticeTimer<=0)$('notice').classList.remove('show')}}else{updateEffects(dt);if(player)updateCamera(dt)}renderer.render(scene,camera)}
-function resize(){if(!renderer)return;renderer.setSize(innerWidth,innerHeight);const aspect=innerWidth/innerHeight;const h=22;camera.left=-h*aspect/2;camera.right=h*aspect/2;camera.top=h/2;camera.bottom=-h/2;camera.updateProjectionMatrix()}
+function loop(){requestAnimationFrame(loop);if(!renderer)return;const dt=Math.min(clock.getDelta(),.04);updateSeaRipples(dt);const portraitBlocked=gameState==='playing'&&isTouchDevice()&&window.innerHeight>window.innerWidth;$('stage').classList.toggle('portrait-blocked',portraitBlocked);if(gameState==='playing'&&!portraitBlocked){runTimer+=dt;updatePlayer(dt);updateEnemyOrbitTargets(dt);for(const e of enemies)enemyUpdate(e,dt);separateEnemies(dt);if(mobileAim.active&&performance.now()/1000-lastAttack>.4)attack();for(let i=projectiles.length-1;i>=0;i--){const p=projectiles[i];projectileUpdate(p,dt);if(p.life<=0){effectGroup.remove(p.mesh);disposeObject3D(p.mesh);projectiles.splice(i,1)}}updateStickRing(dt);updateRandomEvents(dt);updateEffects(dt);bossCheck();updateCamera(dt);updateHUD();drawMini();if(noticeTimer>0){noticeTimer-=dt;if(noticeTimer<=0)$('notice').classList.remove('show')}}else{updateEffects(dt);if(player)updateCamera(dt)}renderer.render(scene,camera)}
+function resize(){if(!renderer||!camera)return;const host=$('stage'),width=Math.max(1,host.clientWidth||innerWidth),height=Math.max(1,host.clientHeight||innerHeight);renderer.setSize(width,height,false);const aspect=width/height,h=isTouchDevice()&&width>height?20.5:22;camera.left=-h*aspect/2;camera.right=h*aspect/2;camera.top=h/2;camera.bottom=-h/2;camera.updateProjectionMatrix()}
 function togglePause(){if(gameState==='playing'){gameState='pause';$('pauseScreen').classList.add('active')}else if(gameState==='pause'){gameState='playing';$('pauseScreen').classList.remove('active')}}
 function showUpgrades(){gameState='upgrade';const grid=$('upgradeGrid');grid.innerHTML='';const list=[...upgradePool].sort(()=>Math.random()-.5).slice(0,3);for(const u of list){const b=document.createElement('button');b.className='upgradeCard';b.innerHTML=`<div class="upIcon">${u.icon}</div><div class="upName">${u.name}</div><div class="upDesc">${u.desc}</div><div class="upTag">${u.tag}</div>`;b.onclick=()=>{u.apply();runUpgrades.push(u.name);$('upgradeScreen').classList.remove('active');gameState='playing';spawnSector();showNotice('МАРШРУТ ОБНОВЛЁН · СЛЕДУЮЩАЯ ЗОНА ОТКРЫТА');};grid.appendChild(b)}$('upgradeScreen').classList.add('active')}
 function showCamp(){closeOverlays();gameState='camp';$('campScreen').classList.add('active');const rows=[['Аптечный запас','+20 к максимальному здоровью на будущих экспедициях.',110,'maxHp'],['Рабочий инструмент','+5 к базовому урону.',140,'damage'],['Трекинговая обувь','+4% к скорости движения.',125,'speed'],['Запасной аккумулятор','+8 к урону импульса.',130,'pulse'],['Быстрая разгрузка','Рывок перезаряжается быстрее.',160,'dash']];$('shopRows').innerHTML='';for(const [name,desc,cost,key] of rows){const r=document.createElement('div');r.className='shopRow';const val=key==='maxHp'?meta.maxHp:key==='damage'?meta.damage:key==='speed'?meta.speed:key==='pulse'?meta.pulse:meta.dash;const price=cost;const b=document.createElement('button');b.className='shopBuy';b.textContent=`КУПИТЬ · ${price} ₽`;b.disabled=meta.money<price;b.onclick=()=>{if(meta.money<price)return;meta.money-=price;if(key==='maxHp')meta.maxHp+=20;if(key==='damage')meta.damage+=5;if(key==='speed')meta.speed+=.25;if(key==='pulse')meta.pulse+=8;if(key==='dash')meta.dash+=1;persist();showCamp()};r.innerHTML=`<div><h3>${name}</h3><p>${desc}<br><span style="color:#d8bd87">УЖЕ ПРИОБРЕТЕНО: ${val}</span></p></div>`;r.appendChild(b);$('shopRows').appendChild(r)}}
@@ -647,7 +696,9 @@ function startDrone(){if(!audioCtx||droneNodes)return;const gain=audioCtx.create
 function sound(type){if(!soundOn)return;initAudio();if(!audioCtx)return;const t=audioCtx.currentTime;const osc=audioCtx.createOscillator(),g=audioCtx.createGain(),filter=audioCtx.createBiquadFilter();filter.type='lowpass';filter.frequency.value=type==='warning'?1150:3200;osc.connect(filter);filter.connect(g);g.connect(masterGain);let f=220,d=.12,wave='triangle',vol=.28;if(type==='swing'){f=170;d=.09;wave='sawtooth';vol=.16}else if(type==='hit'){f=95;d=.12;wave='square';vol=.25}else if(type==='kill'){f=420;d=.16;wave='triangle';vol=.29}else if(type==='dash'){f=260;d=.19;wave='sawtooth';vol=.29}else if(type==='pulse'){f=75;d=.55;wave='sine';vol=.32}else if(type==='shot'){f=300;d=.14;wave='square';vol=.17}else if(type==='warning'){f=150;d=.42;wave='sine';vol=.23}else if(type==='hurt'){f=65;d=.25;wave='sawtooth';vol=.3}else if(type==='boss'){f=48;d=.9;wave='sawtooth';vol=.31}else if(type==='bossdown'){f=360;d=.5;wave='triangle';vol=.29}else if(type==='throw'){f=340;d=.16;wave='triangle';vol=.36}else if(type==='stickHit'){f=610;d=.1;wave='square';vol=.34}else if(type==='ring'){f=125;d=.42;wave='sawtooth';vol=.35}else if(type==='event'){f=520;d=.3;wave='triangle';vol=.3}osc.type=wave;osc.frequency.setValueAtTime(f,t);osc.frequency.exponentialRampToValueAtTime(Math.max(35,f*.48),t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+d);osc.start(t);osc.stop(t+d+.03)}
 function setVolume(value){const v=clamp(Number(value)||0,0,100);volumeLevel=Math.pow(v/100,1.2)*.92;$('volumeReadout').textContent=Math.round(v)+'%';if(masterGain&&audioCtx)masterGain.gain.setTargetAtTime(soundOn?volumeLevel:0,audioCtx.currentTime,.05)}
 function toggleSound(){soundOn=!soundOn;$('soundBtn').textContent=soundOn?'♫ ЗВУК: ВКЛ':'♫ ЗВУК: ВЫКЛ';if(soundOn){initAudio();if(masterGain&&audioCtx)masterGain.gain.setTargetAtTime(volumeLevel,audioCtx.currentTime,.08)}else if(masterGain&&audioCtx)masterGain.gain.setTargetAtTime(0,audioCtx.currentTime,.08)}
-$('startBtn').onclick=()=>{try{startRun()}catch(err){console.error('Ошибка начала экспедиции:',err);const panel=document.querySelector('#titleScreen .panel');const msg=document.createElement('p');msg.style.cssText='margin-top:18px;padding:12px;border:1px solid #b86a4d;background:#3b211b;color:#ffe0cb;font-size:12px;line-height:1.6';msg.textContent='Не удалось начать экспедицию: '+(err&&err.message?err.message:String(err));if(panel)panel.appendChild(msg)}};$('storyContinue').onclick=()=>{closeOverlays();if(gameState==='story'){if(pendingUpgrade){pendingUpgrade=false;showUpgrades()}else gameState='playing'}};$('resumeBtn').onclick=togglePause;$('quitBtn').onclick=()=>{openTitle()};$('campBtn').onclick=showCamp;$('campClose').onclick=()=>openTitle();$('againBtn').onclick=()=>{closeOverlays();startRun()};$('endCampBtn').onclick=showCamp;$('soundBtn').onclick=toggleSound;$('qualityBtn').onclick=cycleQuality;$('volumeControl').addEventListener('input',e=>setVolume(e.target.value));setVolume($('volumeControl').value);
+function requestLandscape(){if(!isTouchDevice()||window.innerWidth>=window.innerHeight)return;try{const lock=screen.orientation&&screen.orientation.lock?screen.orientation.lock('landscape'):null;if(lock&&typeof lock.catch==='function')lock.catch(()=>{});}catch(e){}}
+$('rotateRetry').onclick=requestLandscape;
+$('startBtn').onclick=()=>{requestLandscape();try{startRun()}catch(err){console.error('Ошибка начала экспедиции:',err);const panel=document.querySelector('#titleScreen .panel');const msg=document.createElement('p');msg.style.cssText='margin-top:18px;padding:12px;border:1px solid #b86a4d;background:#3b211b;color:#ffe0cb;font-size:12px;line-height:1.6';msg.textContent='Не удалось начать экспедицию: '+(err&&err.message?err.message:String(err));if(panel)panel.appendChild(msg)}};$('storyContinue').onclick=()=>{closeOverlays();if(gameState==='story'){if(pendingUpgrade){pendingUpgrade=false;showUpgrades()}else gameState='playing'}};$('resumeBtn').onclick=togglePause;$('quitBtn').onclick=()=>{openTitle()};$('campBtn').onclick=showCamp;$('campClose').onclick=()=>openTitle();$('againBtn').onclick=()=>{closeOverlays();startRun()};$('endCampBtn').onclick=showCamp;$('soundBtn').onclick=toggleSound;$('qualityBtn').onclick=cycleQuality;$('volumeControl').addEventListener('input',e=>setVolume(e.target.value));setVolume($('volumeControl').value);
 window.addEventListener('keydown',keyDown,{passive:false});window.addEventListener('keyup',keyUp);window.addEventListener('blur',()=>{keys={};mobileMove.active=false;mobileMove.x=0;mobileMove.y=0;mobileAim.active=false;if(gameState==='playing')togglePause()});
 function boot(){initThree();$('metaEvidence').textContent=meta.evidence;$('metaMoney').textContent=meta.money+' ₽';$('metaRuns').textContent=meta.runs;}
 try {
